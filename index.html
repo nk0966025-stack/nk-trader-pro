@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#070906" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NK Trader" />
   <title>NK Trader — Chart Intelligence</title>
   <style>
     :root {
@@ -95,7 +99,7 @@
     .header-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .analysis-pill {
@@ -682,6 +686,93 @@
       var OWNER_EMAIL = "nk0966025@gmail.com";
       var OWNER_PHONE = "+966 582 150 233";
       var FROZEN_PRICE = 3653.96;
+      var deferredPrompt = null;
+
+      function makePngIcon(size) {
+        try {
+          var c = document.createElement("canvas");
+          c.width = size;
+          c.height = size;
+          var ctx = c.getContext("2d");
+          ctx.fillStyle = "#070906";
+          ctx.fillRect(0, 0, size, size);
+          var pad = Math.round(size * 0.1);
+          var r = Math.round(size * 0.22);
+          ctx.fillStyle = "#b7f222";
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, r);
+          } else {
+            ctx.rect(pad, pad, size - pad * 2, size - pad * 2);
+          }
+          ctx.fill();
+          ctx.fillStyle = "#070906";
+          ctx.font = "900 italic " + Math.round(size * 0.36) + "px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("NK", size / 2, size / 2 + Math.round(size * 0.02));
+          return c.toDataURL("image/png");
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function initPwaManifestAndSw() {
+        var i192 = makePngIcon(192);
+        var i512 = makePngIcon(512);
+        if (i192) {
+          var apple = document.createElement("link");
+          apple.rel = "apple-touch-icon";
+          apple.href = i192;
+          document.head.appendChild(apple);
+        }
+
+        var icons = [];
+        if (i192) icons.push({ src: i192, sizes: "192x192", type: "image/png", purpose: "any maskable" });
+        if (i512) icons.push({ src: i512, sizes: "512x512", type: "image/png", purpose: "any maskable" });
+
+        var manifestData = {
+          name: "NK Trader",
+          short_name: "NK Trader",
+          id: "./",
+          start_url: "./",
+          scope: "./",
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#070906",
+          theme_color: "#070906",
+          icons: icons
+        };
+
+        try {
+          var jsonStr = JSON.stringify(manifestData);
+          var link = document.createElement("link");
+          link.rel = "manifest";
+          if (window.Blob && URL && URL.createObjectURL) {
+            var blob = new Blob([jsonStr], { type: "application/manifest+json" });
+            link.href = URL.createObjectURL(blob);
+          } else {
+            link.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(jsonStr);
+          }
+          document.head.appendChild(link);
+        } catch (e) {}
+
+        if ("serviceWorker" in navigator) {
+          try {
+            var swScript =
+              "self.addEventListener('install', function(e) { self.skipWaiting(); });" +
+              "self.addEventListener('activate', function(e) { e.waitUntil(self.clients.claim()); });" +
+              "self.addEventListener('fetch', function(e) {});";
+            if (window.Blob && URL && URL.createObjectURL) {
+              var swBlob = new Blob([swScript], { type: "application/javascript" });
+              var swUrl = URL.createObjectURL(swBlob);
+              navigator.serviceWorker.register(swUrl, { scope: "./" }).catch(function () {});
+            }
+          } catch (e) {}
+        }
+      }
+
+      initPwaManifestAndSw();
 
       var state = {
         page: "overview",
@@ -850,6 +941,9 @@
           "</div>" +
           "</div>" +
           '<div class="header-right">' +
+          (deferredPrompt
+            ? '<button type="button" class="analysis-pill" id="pwaInstallBtn" style="background:#b7f222;color:#070906;border-color:#b7f222;font-weight:800;cursor:pointer;">Install</button>'
+            : "") +
           '<div class="analysis-pill"><span class="dot-green"></span>Analysis only</div>' +
           '<button type="button" class="bell-btn" id="bellBtn" aria-label="Notifications">' +
           '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
@@ -1211,6 +1305,17 @@
           })(goEls[i]);
         }
 
+        var instBtn = document.getElementById("pwaInstallBtn");
+        if (instBtn && deferredPrompt) {
+          instBtn.onclick = function () {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(function () {
+              deferredPrompt = null;
+              render();
+            });
+          };
+        }
+
         var bell = document.getElementById("bellBtn");
         if (bell) {
           bell.onclick = function () {
@@ -1311,6 +1416,12 @@
           drawCandles(canvas);
         }
       }
+
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        render();
+      });
 
       render();
       refreshPrice();
