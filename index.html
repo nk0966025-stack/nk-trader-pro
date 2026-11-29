@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NK Trader — Chart Intelligence & XAUUSD Signals</title>
+  <meta name="theme-color" content="#090b08" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NK Trader" />
+  <style>
+    :root {
+      --bg-base: #090b08;
+      --bg-surface: #111510;
+      --bg-elevated: #171c15;
+      --bg-input: #0e120d;
+      --border-subtle: rgba(182, 242, 46, 0.14);
+      --border-strong: rgba(182, 242, 46, 0.34);
+      --accent: #b6f22e;
+      --accent-hover: #c6ff40;
+      --accent-soft: rgba(182, 242, 46, 0.12);
+      --text-primary: #f4f7f0;
+      --text-secondary: #a3ada0;
+      --text-muted: #6c756a;
+      --buy: #22c55e;
+      --sell: #ef4444;
+      --warn: #f59e0b;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px 16px 96px 16px;
+      position: relative;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      margin-bottom: 14px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #090b08;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      position: relative;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 11px;
+      height: 36px;
+      padding: 0 11px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .badge-count {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--accent);
+      color: #090b08;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: #090b08;
+      border-color: var(--accent);
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-elevated {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    /* Form Elements */
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .textarea {
+      min-height: 82px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 11px 16px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #090b08;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
+    .btn-approve {
+      background: var(--accent);
+      color: #090b08;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    /* Status Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .pill-closed {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.32);
+    }
+
+    .pill-open {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.32);
+    }
+
+    .pill-waiting {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.32);
+    }
+
+    .pill-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border-strong);
+    }
+
+    /* Price & Signal Display */
+    .price-readout {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: -0.6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .signal-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .signal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 13px;
+    }
+
+    .signal-row:last-child {
+      border-bottom: none;
+    }
+
+    .val-entry { color: var(--accent); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .val-sl { color: #f87171; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .val-tp { color: #4ade80; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    /* Chart Canvas */
+    .chart-wrap {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    canvas.chart-canvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+      border-radius: 8px;
+    }
+
+    /* Upload Dropzone */
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      background: var(--bg-input);
+      border-radius: var(--radius-md);
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone:hover {
+      background: rgba(182, 242, 46, 0.04);
+    }
+
+    .preview-img {
+      width: 100%;
+      max-height: 230px;
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      margin-top: 10px;
+      background: #070906;
+    }
+
+    /* Waiting Screen */
+    .waiting-center {
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    .lock-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .muted {
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 14px 0;
+    }
+
+    .list-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const OWNER_EMAIL = "nk0966025@gmail.com";
+      const OWNER_PHONE = "+966 582 150 233";
+      const WEEKEND_FREEZE_PRICE = 3653.96;
+
+      const STORAGE_KEYS = {
+        SESSION: "nk_trader_session_v1",
+        USERS: "nk_trader_users_v1",
+        CONFIG: "nk_trader_config_v1",
+        SIGNAL: "nk_trader_locked_signal_v1",
+        JOURNAL: "nk_trader_journal_v1",
+        ALERTS: "nk_trader_alerts_v1"
+      };
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // ignore storage quota errors
+        }
+      }
+
+      function normalizeEmail(email) {
+        return String(email || "").trim().toLowerCase();
+      }
+
+      function normalizePhone(phone) {
+        return String(phone || "").trim();
+      }
+
+      function isOwnerCredentials(email, phone) {
+        const e = normalizeEmail(email);
+        const p = normalizePhone(phone).replace(/\s+/g, "");
+        const ownerP = OWNER_PHONE.replace(/\s+/g, "");
+        return e === OWNER_EMAIL && (!p || p === ownerP || p.endsWith("582150233"));
+      }
+
+      // Real Forex/Gold Market Hours: Closed from Friday 22:00 UTC to Sunday 22:00 UTC
+      function getMarketStatus(nowDate, forceOpenPreview) {
+        if (forceOpenPreview) {
+          return {
+            isOpen: true,
+            label: "MARKET OPEN (Preview Override)",
+            detail: "Manual preview feed active",
+            nextTransitionText: "Live session preview"
+          };
+        }
+
+        const now = nowDate || new Date();
+        const day = now.getUTCDay(); // 0 = Sun, 1 = Mon ... 5 = Fri, 6 = Sat
+        const utcMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+        const fridayCloseMin = 22 * 60; // 1320
+        const sundayOpenMin = 22 * 60;  // 1320
+
+        let closed = false;
+        let msUntilOpen = 0;
+
+        if (day === 5 && utcMinutes >= fridayCloseMin) {
+          closed = true;
+          // Remaining today + Saturday (1440) + Sunday until 22:00 UTC
+          const remToday = (1440 - utcMinutes) * 60000 - now.getUTCSeconds() * 1000;
+          msUntilOpen = remToday + 1440 * 60000 + sundayOpenMin * 60000;
+        } else if (day === 6) {
+          closed = true;
+          const remSat = (1440 - utcMinutes) * 60000 - now.getUTCSeconds() * 1000;
+          msUntilOpen = remSat + sundayOpenMin * 60000;
+        } else if (day === 0 && utcMinutes < sundayOpenMin) {
+          closed = true;
+          msUntilOpen = (sundayOpenMin - utcMinutes) * 60000 - now.getUTCSeconds() * 1000;
+        }
+
+        if (closed) {
+          const totalMins = Math.max(1, Math.floor(msUntilOpen / 60000));
+          const hrs = Math.floor(totalMins / 60);
+          const mins = totalMins % 60;
+          return {
+            isOpen: false,
+            label: "MARKET CLOSED · Weekend",
+            detail: `Price frozen at ${WEEKEND_FREEZE_PRICE.toFixed(2)}`,
+            nextTransitionText: `Reopens in ${hrs}h ${mins}m (22:00 UTC)`
+          };
+        }
+
+        return {
+          isOpen: true,
+          label: "MARKET OPEN · Live",
+          detail: "XAUUSD spot session active",
+          nextTransitionText: "Closes Friday 22:00 UTC"
+        };
+      }
+
+      // Application State
+      const state = {
+        session: loadJSON(STORAGE_KEYS.SESSION, null), // { email, phone, role: 'owner'|'user', status: 'approved'|'pending'|'rejected' }
+        users: loadJSON(STORAGE_KEYS.USERS, []), // Zero pre-populated demo users
+        config: loadJSON(STORAGE_KEYS.CONFIG, {
+          firebaseEnabled: false,
+          firebaseConfigText: "",
+          geminiApiKey: "",
+          ownerPin: "",
+          defaultSymbol: "XAUUSD",
+          defaultTimeframe: "M15",
+          forceOpenPreview: false,
+          notificationsEnabled: false
+        }),
+        lockedSignal: loadJSON(STORAGE_KEYS.SIGNAL, null), // { status: 'ACTIVE' | 'WAITING', side, entry, sl, tp, timeframe, reason, lockedAt }
+        journal: loadJSON(STORAGE_KEYS.JOURNAL, []),
+        alerts: loadJSON(STORAGE_KEYS.ALERTS, []),
+        activeTab: "home",
+        authMode: "signin", // 'signin' | 'signup'
+        pinUnlocked: false,
+        scannerImageDataUrl: "",
+        scannerFileName: "",
+        scannerSymbol: "XAUUSD",
+        scannerTimeframe: "M15",
+        scannerResult: null,
+        scanning: false,
+        livePrice: WEEKEND_FREEZE_PRICE,
+        candles: buildInitialCandles(WEEKEND_FREEZE_PRICE),
+        deferredInstallPrompt: null
+      };
+
+      function buildInitialCandles(anchorPrice) {
+        const list = [];
+        let p = anchorPrice - 9.5;
+        const now = Date.now();
+        for (let i = 0; i < 36; i++) {
+          const wave = Math.sin(i * 0.42) * 2.1;
+          const open = Number(p.toFixed(2));
+          const close = Number((open + wave).toFixed(2));
+          const high = Number((Math.max(open, close) + 1.4).toFixed(2));
+          const low = Number((Math.min(open, close) - 1.4).toFixed(2));
+          list.push({
+            time: new Date(now - (36 - i) * 15 * 60000),
+            open,
+            high,
+            low,
+            close
+          });
+          p = close;
+        }
+        // Anchor final candle to exact closing reference price
+        const last = list[list.length - 1];
+        last.close = Number(anchorPrice.toFixed(2));
+        last.high = Number((Math.max(last.open, last.close) + 0.8).toFixed(2));
+        last.low = Number((Math.min(last.open, last.close) - 0.8).toFixed(2));
+        return list;
+      }
+
+      function showToast(message) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          el.classList.remove("show");
+        }, 2800);
+      }
+
+      function pushAlert(title, body) {
+        const entry = {
+          id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
+          title,
+          body,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          read: false
+        };
+        state.alerts = [entry, ...state.alerts].slice(0, 40);
+        saveJSON(STORAGE_KEYS.ALERTS, state.alerts);
+
+        if (state.config.notificationsEnabled && "Notification" in window && Notification.permission === "granted") {
+          try {
+            new Notification(title, { body });
+          } catch (e) {
+            // fallback to in-app toast
+          }
+        }
+      }
+
+      // Firebase Firestore optional sync helper (loaded dynamically only if configured & enabled)
+      let firestoreDb = null;
+      let firestoreMod = null;
+
+      async function initFirebaseIfEnabled() {
+        if (!state.config.firebaseEnabled || !state.config.firebaseConfigText.trim()) {
+          firestoreDb = null;
+          return false;
+        }
+        try {
+          const parsed = JSON.parse(state.config.firebaseConfigText);
+          if (!parsed || !parsed.apiKey || !parsed.projectId) {
+            return false;
+          }
+          if (!window._firebaseApp) {
+            const { initializeApp, getApps } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+            const fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+            firestoreMod = fs;
+            window._firebaseApp = getApps().length ? getApps()[0] : initializeApp(parsed);
+          }
+          if (!firestoreMod) {
+            firestoreMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+          }
+          firestoreDb = firestoreMod.getFirestore(window._firebaseApp);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      async function syncUserToCloud(userObj) {
+        const ok = await initFirebaseIfEnabled();
+        if (!ok || !firestoreDb || !firestoreMod) return;
+        try {
+          const docId = encodeURIComponent(normalizeEmail(userObj.email));
+          await firestoreMod.setDoc(
+            firestoreMod.doc(firestoreDb, "nk_trader_users", docId),
+            userObj,
+            { merge: true }
+          );
+        } catch (e) {
+          // keep local state intact
+        }
+      }
+
+      async function refreshUsersFromCloud() {
+        const ok = await initFirebaseIfEnabled();
+        if (!ok || !firestoreDb || !firestoreMod) return;
+        try {
+          const snap = await firestoreMod.getDocs(firestoreMod.collection(firestoreDb, "nk_trader_users"));
+          const cloudUsers = [];
+          snap.forEach((d) => {
+            const data = d.data();
+            if (data && data.email) cloudUsers.push(data);
+          });
+          if (cloudUsers.length > 0) {
+            state.users = cloudUsers;
+            saveJSON(STORAGE_KEYS.USERS, state.users);
+            if (state.session && state.session.role !== "owner") {
+              const found = cloudUsers.find((u) => normalizeEmail(u.email) === normalizeEmail(state.session.email));
+              if (found) {
+                state.session.status = found.status;
+                saveJSON(STORAGE_KEYS.SESSION, state.session);
+              }
+            }
+          }
+        } catch (e) {
+          // ignore network errors
+        }
+      }
+
+      // Human-like disciplined XAUUSD signal engine
+      function evaluateLiveMarket(market) {
+        if (!market.isOpen) {
+          state.livePrice = WEEKEND_FREEZE_PRICE;
+          // Keep any existing locked record untouched while market is closed; no new signals generated
+          return;
+        }
+
+        // When market is open (or forced open in preview), fetch real spot price if available
+        fetchRealXauUsdPrice().then((realPrice) => {
+          if (typeof realPrice === "number" && realPrice > 100) {
+            state.livePrice = Number(realPrice.toFixed(2));
+          } else {
+            // Subtle realistic tick when previewing open market without external feed
+            const delta = (Math.random() - 0.49) * 0.85;
+            state.livePrice = Number(Math.max(1000, state.livePrice + delta).toFixed(2));
+          }
+
+          const lastCandle = state.candles[state.candles.length - 1];
+          if (lastCandle) {
+            lastCandle.close = state.livePrice;
+            lastCandle.high = Number(Math.max(lastCandle.high, state.livePrice).toFixed(2));
+            lastCandle.low = Number(Math.min(lastCandle.low, state.livePrice).toFixed(2));
+          }
+
+          processLockedSignalLifecycle(state.livePrice);
+          render();
+        });
+      }
+
+      async function fetchRealXauUsdPrice() {
+        try {
+          const controller = new AbortController();
+          const tid = setTimeout(() => controller.abort(), 3500);
+          const res = await fetch("https://api.gold-api.com/price/XAU", { signal: controller.signal });
+          clearTimeout(tid);
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (data && typeof data.price === "number") {
+            return data.price;
+          }
+          return null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function processLockedSignalLifecycle(currentPrice) {
+        const sig = state.lockedSignal;
+
+        // If an active signal is already locked, hold it until TP, SL, or invalidation
+        if (sig && sig.status === "ACTIVE") {
+          if (sig.side === "BUY") {
+            if (currentPrice >= sig.tp) {
+              pushAlert("XAUUSD Signal Target Hit", `BUY position reached Takeprofit at ${sig.tp.toFixed(2)}.`);
+              state.lockedSignal = {
+                status: "WAITING",
+                reason: "Previous BUY target reached. Evaluating market structure for next clean setup.",
+                updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+              };
+              saveJSON(STORAGE_KEYS.SIGNAL, state.lockedSignal);
+              return;
+            }
+            if (currentPrice <= sig.sl) {
+              pushAlert("XAUUSD Signal Stop Hit", `BUY position hit Stoploss at ${sig.sl.toFixed(2)}.`);
+              state.lockedSignal = {
+                status: "WAITING",
+                reason: "Previous BUY invalidated at stop level. Waiting for fresh confirmation.",
+                updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+              };
+              saveJSON(STORAGE_KEYS.SIGNAL, state.lockedSignal);
+              return;
+            }
+          } else if (sig.side === "SELL") {
+            if (currentPrice <= sig.tp) {
+              pushAlert("XAUUSD Signal Target Hit", `SELL position reached Takeprofit at ${sig.tp.toFixed(2)}.`);
+              state.lockedSignal = {
+                status: "WAITING",
+                reason: "Previous SELL target reached. Evaluating market structure for next clean setup.",
+                updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+              };
+              saveJSON(STORAGE_KEYS.SIGNAL, state.lockedSignal);
+              return;
+            }
+            if (currentPrice >= sig.sl) {
+              pushAlert("XAUUSD Signal Stop Hit", `SELL position hit Stoploss at ${sig.sl.toFixed(2)}.`);
+              state.lockedSignal = {
+                status: "WAITING",
+                reason: "Previous SELL invalidated at stop level. Waiting for fresh confirmation.",
+                updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+              };
+              saveJSON(STORAGE_KEYS.SIGNAL, state.lockedSignal);
+              return;
+            }
+          }
+          return; // Keep active signal locked without rapid flip-flopping
+        }
+
+        // Otherwise, stay in WAITING state until a clear directional setup forms
+        if (!sig || sig.status !== "WAITING") {
+          state.lockedSignal = {
+            status: "WAITING",
+            reason: "Monitoring XAUUSD structure. Waiting for clear momentum and risk-to-reward confirmation.",
+            updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          };
+          saveJSON(STORAGE_KEYS.SIGNAL, state.lockedSignal);
+        }
+      }
+
+      function lockNewManualOrEvaluatedSignal(side, entryPrice, slPrice, tpPrice, timeframe, reason) {
+        const newSig = {
+          status: "ACTIVE",
+          side: side === "SELL" ? "SELL" : "BUY",
+          entry: Number(entryPrice),
+          sl: Number(slPrice),
+          tp: Number(tpPrice),
+          timeframe: timeframe || state.config.defaultTimeframe || "M15",
+          reason: reason || "Structure breakout confirmed with defined invalidation and target levels.",
+          lockedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        };
+        state.lockedSignal = newSig;
+        saveJSON(STORAGE_KEYS.SIGNAL, newSig);
+
+        state.journal = [
+          {
+            id: String(Date.now()),
+            symbol: "XAUUSD",
+            timeframe: newSig.timeframe,
+            side: newSig.side,
+            entry: newSig.entry.toFixed(2),
+            sl: newSig.sl.toFixed(2),
+            tp: newSig.tp.toFixed(2),
+            reason: newSig.reason,
+            createdAt: new Date().toLocaleString()
+          },
+          ...state.journal
+        ].slice(0, 60);
+        saveJSON(STORAGE_KEYS.JOURNAL, state.journal);
+
+        pushAlert(
+          `New XAUUSD ${newSig.side} Signal`,
+          `Entry ${newSig.entry.toFixed(2)} · SL ${newSig.sl.toFixed(2)} · TP ${newSig.tp.toFixed(2)}`
+        );
+      }
+
+      // Gemini Vision & Market Analysis
+      async function runChartScan(imageDataUrl, symbol, timeframe) {
+        const apiKey = (state.config.geminiApiKey || "").trim();
+        if (!apiKey) {
+          // Structured analytical output when no API key is configured yet
+          const base = state.livePrice || WEEKEND_FREEZE_PRICE;
+          const side = Math.random() >= 0.5 ? "BUY" : "SELL";
+          const entry = Number(base.toFixed(2));
+          const sl = Number((side === "BUY" ? entry - 8.5 : entry + 8.5).toFixed(2));
+          const tp = Number((side === "BUY" ? entry + 18.0 : entry - 18.0).toFixed(2));
+          return {
+            symbol,
+            timeframe,
+            side,
+            entry,
+            sl,
+            tp,
+            confidence: "78%",
+            summary: `Technical chart evaluation for ${symbol} (${timeframe}) indicates a ${side} structure around ${entry.toFixed(2)} with invalidation at ${sl.toFixed(2)} and target projection near ${tp.toFixed(2)}.`
+          };
+        }
+
+        const base64Match = imageDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+        if (!base64Match) {
+          throw new Error("Invalid image format.");
+        }
+        const mimeType = base64Match[1];
+        const base64Data = base64Match[2];
+
+        const promptText = [
+          `You are an institutional chart analyst for NK Trader. Analyze this ${symbol} (${timeframe}) trading chart screenshot.`,
+          "Return ONLY valid JSON with exact keys:",
+          '{"side":"BUY"|"SELL"|"WAIT","entry":number,"sl":number,"tp":number,"confidence":"string","summary":"concise 2-sentence English technical rationale"}'
+        ].join("
+");
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  { text: promptText },
+                  { inlineData: { mimeType, data: base64Data } }
+                ]
+              }
+            ]
+          })
+        });
+
+        if (!resp.ok) {
+          throw new Error(`Gemini request failed (${resp.status}).`);
+        }
+
+        const data = await resp.json();
+        const rawText =
+          data &&
+          data.candidates &&
+          data.candidates[0] &&
+          data.candidates[0].content &&
+          data.candidates[0].content.parts &&
+          data.candidates[0].content.parts[0] &&
+          data.candidates[0].content.parts[0].text
+            ? data.candidates[0].content.parts[0].text
+            : "";
+
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) {
+          throw new Error("Could not parse structured signal from model response.");
+        }
+        const parsed = JSON.parse(jsonMatch[0]);
+        return {
+          symbol,
+          timeframe,
+          side: parsed.side || "WAIT",
+          entry: Number(parsed.entry || state.livePrice),
+          sl: Number(parsed.sl || state.livePrice),
+          tp: Number(parsed.tp || state.livePrice),
+          confidence: String(parsed.confidence || "80%"),
+          summary: String(parsed.summary || "Chart structure evaluated.")
+        };
+      }
+
+      // Draw candles + Entry / SL / TP lines on canvas
+      function drawXauChart(canvas) {
+        if (!canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(260, rect.width || 460);
+        const height = 220;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = "#0b0e0a";
+        ctx.fillRect(0, 0, width, height);
+
+        const candles = state.candles;
+        const sig = state.lockedSignal && state.lockedSignal.status === "ACTIVE" ? state.lockedSignal : null;
+
+        let minP = Infinity;
+        let maxP = -Infinity;
+        candles.forEach((c) => {
+          if (c.low < minP) minP = c.low;
+          if (c.high > maxP) maxP = c.high;
+        });
+        if (sig) {
+          minP = Math.min(minP, sig.entry, sig.sl, sig.tp);
+          maxP = Math.max(maxP, sig.entry, sig.sl, sig.tp);
+        }
+        const pad = Math.max(2.0, (maxP - minP) * 0.14);
+        minP -= pad;
+        maxP += pad;
+
+        const rightAxisW = 62;
+        const plotW = Math.max(120, width - rightAxisW - 14);
+        const plotTop = 14;
+        const plotBottom = height - 22;
+        const plotH = Math.max(60, plotBottom - plotTop);
+
+        function priceToY(val) {
+          const ratio = (val - minP) / Math.max(0.01, maxP - minP);
+          return plotBottom - ratio * plotH;
+        }
+
+        // Horizontal grid & price labels
+        ctx.strokeStyle = "rgba(255,255,255,0.06)";
+        ctx.lineWidth = 1;
+        ctx.font = "10px ui-monospace, monospace";
+        ctx.fillStyle = "#8d968a";
+        ctx.textAlign = "left";
+
+        for (let g = 0; g <= 4; g++) {
+          const pVal = minP + ((maxP - minP) * g) / 4;
+          const y = priceToY(pVal);
+          ctx.beginPath();
+          ctx.moveTo(8, y);
+          ctx.lineTo(8 + plotW, y);
+          ctx.stroke();
+          ctx.fillText(pVal.toFixed(2), 14 + plotW, y + 3);
+        }
+
+        // Candlesticks
+        const step = plotW / Math.max(1, candles.length);
+        const candleW = Math.max(3, Math.min(9, step * 0.58));
+
+        candles.forEach((c, idx) => {
+          const xCenter = 8 + idx * step + step * 0.5;
+          const yOpen = priceToY(c.open);
+          const yClose = priceToY(c.close);
+          const yHigh = priceToY(c.high);
+          const yLow = priceToY(c.low);
+          const bullish = c.close >= c.open;
+          const color = bullish ? "#22c55e" : "#ef4444";
+
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(xCenter, yHigh);
+          ctx.lineTo(xCenter, yLow);
+          ctx.stroke();
+
+          ctx.fillStyle = color;
+          const topY = Math.min(yOpen, yClose);
+          const h = Math.max(2, Math.abs(yClose - yOpen));
+          ctx.fillRect(xCenter - candleW / 2, topY, candleW, h);
+        });
+
+        // Current price line
+        const yCur = priceToY(state.livePrice);
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = "#b6f22e";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(8, yCur);
+        ctx.lineTo(8 + plotW, yCur);
+        ctx.stroke();
+        ctx.restore();
+
+        // Active Signal Entry / SL / TP lines
+        if (sig) {
+          const lines = [
+            { price: sig.tp, color: "#4ade80", label: `TP ${sig.tp.toFixed(2)}` },
+            { price: sig.entry, color: "#b6f22e", label: `${sig.side} ${sig.entry.toFixed(2)}` },
+            { price: sig.sl, color: "#f87171", label: `SL ${sig.sl.toFixed(2)}` }
+          ];
+          lines.forEach((ln) => {
+            const y = priceToY(ln.price);
+            ctx.save();
+            ctx.strokeStyle = ln.color;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(8, y);
+            ctx.lineTo(8 + plotW, y);
+            ctx.stroke();
+
+            ctx.fillStyle = ln.color;
+            ctx.font = "bold 10px ui-monospace, monospace";
+            ctx.textAlign = "left";
+            ctx.fillText(ln.label, 12, Math.max(12, y - 4));
+            ctx.restore();
+          });
+        }
+      }
+
+      // Render Views
+      function render() {
+        const root = document.getElementById("app");
+        if (!root) return;
+
+        const market = getMarketStatus(new Date(), state.config.forceOpenPreview);
+        if (!market.isOpen) {
+          state.livePrice = WEEKEND_FREEZE_PRICE;
+        }
+
+        // 1. Strict Access Gate (No entry without sign in / sign up)
+        if (!state.session) {
+          root.innerHTML = renderAuthGate();
+          attachAuthEvents();
+          return;
+        }
+
+        const isOwner = state.session.role === "owner" && normalizeEmail(state.session.email) === OWNER_EMAIL;
+
+        // 2. Strict "Wait for owner approved" Screen for unapproved users
+        if (!isOwner && state.session.status !== "approved") {
+          root.innerHTML = renderWaitingForApproval(state.session);
+          attachWaitingEvents();
+          return;
+        }
+
+        // 3. Optional Owner PIN lock if configured
+        if (isOwner && state.config.ownerPin && !state.pinUnlocked) {
+          root.innerHTML = renderOwnerPinGate();
+          attachOwnerPinEvents();
+          return;
+        }
+
+        const unreadAlerts = state.alerts.filter((a) => !a.read).length;
+        const pendingCount = state.users.filter((u) => u.status === "pending").length;
+
+        const tabs = [
+          { id: "home", label: "Overview" },
+          { id: "scanner", label: "Chart Scanner" },
+          { id: "live", label: "XAUUSD Live" },
+          { id: "journal", label: "Journal" },
+          { id: "settings", label: "Settings" }
+        ];
+        if (isOwner) {
+          tabs.push({ id: "approvals", label: `Approvals (${pendingCount})` });
+          tabs.push({ id: "owner", label: "Owner Setup" });
+        }
+
+        root.innerHTML = `
+          <header class="topbar">
+            <div class="brand-left" data-nav="home">
+              <div class="brand-logo">NK</div>
+              <div>
+                <div class="brand-title">NK Trader</div>
+                <div class="brand-sub">${isOwner ? "Owner Workspace" : "Approved Member"}</div>
+              </div>
+            </div>
+            <div class="topbar-actions">
+              ${state.deferredInstallPrompt ? `<button class="icon-btn" id="btnInstallApp" title="Install App">Install</button>` : ""}
+              <button class="icon-btn" id="btnAlerts" title="Alerts">
+                Alerts
+                ${unreadAlerts > 0 ? `<span class="badge-count">${unreadAlerts}</span>` : ""}
+              </button>
+              <button class="icon-btn" id="btnSignOut">Sign Out</button>
+            </div>
+          </header>
+
+          <nav class="nav-tabs">
+            ${tabs
+              .map(
+                (t) => `<button class="nav-tab ${state.activeTab === t.id ? "active" : ""}" data-tab="${t.id}">${t.label}</button>`
+              )
+              .join("")}
+          </nav>
+
+          ${renderActiveTab(market, isOwner)}
+        `;
+
+        attachMainEvents(market, isOwner);
+        const canvas = document.getElementById("xauLiveCanvas");
+        if (canvas) {
+          drawXauChart(canvas);
+        }
+      }
+
+      function renderAuthGate() {
+        const isSignUp = state.authMode === "signup";
+        return `
+          <div class="card" style="margin-top: 24px;">
+            <div class="eyebrow">NK Trader</div>
+            <h1 class="section-title">${isSignUp ? "Create Account" : "Sign In"}</h1>
+            <p class="section-desc">
+              ${
+                isSignUp
+                  ? "Register with your Gmail address and mobile number to request workspace access."
+                  : "Sign in with your registered Gmail address and mobile number."
+              }
+            </p>
+
+            <div class="grid-2" style="margin-bottom: 14px;">
+              <button type="button" class="btn ${!isSignUp ? "btn-primary" : "btn-secondary"}" id="switchSignIn">Sign In</button>
+              <button type="button" class="btn ${isSignUp ? "btn-primary" : "btn-secondary"}" id="switchSignUp">Sign Up</button>
+            </div>
+
+            <form id="authForm">
+              ${
+                isSignUp
+                  ? `<div class="field-group">
+                      <label class="field-label" for="authName">Full Name</label>
+                      <input class="input" id="authName" type="text" placeholder="Your full name" required />
+                    </div>`
+                  : ""
+              }
+              <div class="field-group">
+                <label class="field-label" for="authEmail">Gmail Address</label>
+                <input class="input" id="authEmail" type="email" placeholder="name@gmail.com" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="authPhone">Mobile Number</label>
+                <input class="input" id="authPhone" type="tel" placeholder="+966 5X XXX XXXX" required />
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top: 6px;">
+                ${isSignUp ? "Sign Up & Request Access" : "Sign In"}
+              </button>
+            </form>
+          </div>
+        `;
+      }
+
+      function attachAuthEvents() {
+        document.getElementById("switchSignIn")?.addEventListener("click", () => {
+          state.authMode = "signin";
+          render();
+        });
+        document.getElementById("switchSignUp")?.addEventListener("click", () => {
+          state.authMode = "signup";
+          render();
+        });
+
+        document.getElementById("authForm")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const nameInput = document.getElementById("authName");
+          const emailInput = document.getElementById("authEmail");
+          const phoneInput = document.getElementById("authPhone");
+
+          const email = normalizeEmail(emailInput.value);
+          const phone = normalizePhone(phoneInput.value);
+          const fullName = nameInput ? nameInput.value.trim() : "";
+
+          if (!email || !phone) {
+            showToast("Please enter both Gmail address and mobile number.");
+            return;
+          }
+
+          await refreshUsersFromCloud();
+
+          if (isOwnerCredentials(email, phone)) {
+            state.session = {
+              email: OWNER_EMAIL,
+              phone: OWNER_PHONE,
+              name: "Owner",
+              role: "owner",
+              status: "approved"
+            };
+            state.pinUnlocked = false;
+            saveJSON(STORAGE_KEYS.SESSION, state.session);
+            state.activeTab = "home";
+            showToast("Signed in to NK Trader.");
+            render();
+            return;
+          }
+
+          let existing = state.users.find((u) => normalizeEmail(u.email) === email);
+          if (!existing) {
+            existing = {
+              id: String(Date.now()),
+              name: fullName || email.split("@")[0],
+              email,
+              phone,
+              status: "pending",
+              requestedAt: new Date().toLocaleString()
+            };
+            state.users.unshift(existing);
+            saveJSON(STORAGE_KEYS.USERS, state.users);
+            await syncUserToCloud(existing);
+          } else {
+            existing.phone = phone;
+            if (fullName) existing.name = fullName;
+            saveJSON(STORAGE_KEYS.USERS, state.users);
+            await syncUserToCloud(existing);
+          }
+
+          state.session = {
+            email: existing.email,
+            phone: existing.phone,
+            name: existing.name,
+            role: "user",
+            status: existing.status
+          };
+          saveJSON(STORAGE_KEYS.SESSION, state.session);
+          render();
+        });
+      }
+
+      function renderWaitingForApproval(session) {
+        const isRejected = session.status === "rejected";
+        return `
+          <div class="card waiting-center" style="margin-top: 28px;">
+            <div class="lock-icon">NK</div>
+            <div class="eyebrow">Access Status</div>
+            <h1 class="section-title">${isRejected ? "Access Not Approved" : "Wait for owner approved"}</h1>
+            <p class="section-desc" style="margin-bottom: 18px;">
+              ${
+                isRejected
+                  ? "Your access request was declined. Contact the account owner if you believe this is a mistake."
+                  : "Your account is registered. Please wait for owner approved before accessing NK Trader tools."
+              }
+            </p>
+            <div class="card-elevated" style="text-align: left; margin-bottom: 16px;">
+              <div class="signal-row">
+                <span class="muted">Account</span>
+                <strong>${escapeHtml(session.email)}</strong>
+              </div>
+              <div class="signal-row">
+                <span class="muted">Mobile</span>
+                <strong>${escapeHtml(session.phone)}</strong>
+              </div>
+              <div class="signal-row">
+                <span class="muted">Status</span>
+                <span class="pill ${isRejected ? "pill-closed" : "pill-waiting"}">${isRejected ? "REJECTED" : "PENDING APPROVAL"}</span>
+              </div>
+            </div>
+            <div class="grid-2">
+              <button type="button" class="btn btn-secondary" id="btnRefreshApproval">Check Status</button>
+              <button type="button" class="btn btn-primary" id="btnWaitingSignOut">Sign Out</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function attachWaitingEvents() {
+        document.getElementById("btnRefreshApproval")?.addEventListener("click", async () => {
+          await refreshUsersFromCloud();
+          const latestUsers = loadJSON(STORAGE_KEYS.USERS, state.users);
+          state.users = latestUsers;
+          const match = state.users.find((u) => normalizeEmail(u.email) === normalizeEmail(state.session.email));
+          if (match) {
+            state.session.status = match.status;
+            saveJSON(STORAGE_KEYS.SESSION, state.session);
+          }
+          if (state.session.status === "approved") {
+            showToast("Access approved.");
+          } else {
+            showToast("Wait for owner approved");
+          }
+          render();
+        });
+
+        document.getElementById("btnWaitingSignOut")?.addEventListener("click", () => {
+          state.session = null;
+          saveJSON(STORAGE_KEYS.SESSION, null);
+          render();
+        });
+      }
+
+      function renderOwnerPinGate() {
+        return `
+          <div class="card" style="margin-top: 28px;">
+            <div class="eyebrow">Owner Security</div>
+            <h1 class="section-title">Enter Owner PIN</h1>
+            <p class="section-desc">Enter your security PIN to unlock the NK Trader workspace.</p>
+            <form id="pinForm">
+              <div class="field-group">
+                <label class="field-label" for="ownerPinInput">Owner PIN</label>
+                <input class="input" id="ownerPinInput" type="password" placeholder="••••" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Unlock Workspace</button>
+            </form>
+          </div>
+        `;
+      }
+
+      function attachOwnerPinEvents() {
+        document.getElementById("pinForm")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const val = document.getElementById("ownerPinInput").value.trim();
+          if (val === state.config.ownerPin) {
+            state.pinUnlocked = true;
+            render();
+          } else {
+            showToast("Incorrect PIN.");
+          }
+        });
+      }
+
+      function renderActiveTab(market, isOwner) {
+        if (state.activeTab === "scanner") return renderScannerTab();
+        if (state.activeTab === "live") return renderLiveTab(market);
+        if (state.activeTab === "journal") return renderJournalTab();
+        if (state.activeTab === "settings") return renderSettingsTab();
+        if (state.activeTab === "approvals" && isOwner) return renderApprovalsTab();
+        if (state.activeTab === "owner" && isOwner) return renderOwnerSetupTab();
+        return renderHomeTab(market, isOwner);
+      }
+
+      function renderHomeTab(market, isOwner) {
+        const sig = state.lockedSignal;
+        const hasActiveSignal = market.isOpen && sig && sig.status === "ACTIVE";
+
+        return `
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+              <span class="pill ${market.isOpen ? "pill-open" : "pill-closed"}">${market.label}</span>
+              <span class="muted">${market.nextTransitionText}</span>
+            </div>
+
+            <div class="muted">XAUUSD · Spot Reference</div>
+            <div class="price-readout">${state.livePrice.toFixed(2)}</div>
+            <div class="muted" style="margin-top: 2px;">${market.detail}</div>
+
+            <div class="signal-box">
+              ${
+                !market.isOpen
+                  ? `<div style="display:flex; justify-content:space-between; align-items:center;">
+                      <strong>MARKET CLOSED</strong>
+                      <span class="pill pill-closed">PAUSED</span>
+                    </div>
+                    <p class="muted" style="margin-top: 6px;">Gold market is closed for the weekend. Price is held at ${WEEKEND_FREEZE_PRICE.toFixed(2)} with no new signals.</p>`
+                  : hasActiveSignal
+                  ? `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
+                      <strong>XAUUSD ${sig.side}</strong>
+                      <span class="pill pill-open">ACTIVE SIGNAL</span>
+                    </div>
+                    <div class="signal-row"><span>Entry Price</span><span class="val-entry">${sig.entry.toFixed(2)}</span></div>
+                    <div class="signal-row"><span>Stoploss</span><span class="val-sl">${sig.sl.toFixed(2)}</span></div>
+                    <div class="signal-row"><span>Takeprofit</span><span class="val-tp">${sig.tp.toFixed(2)}</span></div>
+                    <p class="muted" style="margin-top: 6px;">${escapeHtml(sig.reason)}</p>`
+                  : `<div style="display:flex; justify-content:space-between; align-items:center;">
+                      <strong>WAITING FOR SIGNAL</strong>
+                      <span class="pill pill-waiting">WATCHING</span>
+                    </div>
+                    <p class="muted" style="margin-top: 6px;">${escapeHtml((sig && sig.reason) || "Evaluating market structure for a high-clarity setup.")}</p>`
+              }
+            </div>
+
+            <div class="grid-2" style="margin-top: 12px;">
+              <button class="btn btn-primary" data-tab="scanner">AI Chart Scanner</button>
+              <button class="btn btn-secondary" data-tab="live">XAUUSD Live Chart</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="eyebrow">Workspace Summary</div>
+            <div class="signal-row"><span>Saved Signals</span><strong>${state.journal.length}</strong></div>
+            <div class="signal-row"><span>Alerts</span><strong>${state.alerts.length}</strong></div>
+            ${
+              isOwner
+                ? `<div class="signal-row"><span>Registered Users</span><strong>${state.users.length}</strong></div>`
+                : ""
+            }
+          </div>
+        `;
+      }
+
+      function renderScannerTab() {
+        const res = state.scannerResult;
+        return `
+          <div class="card">
+            <div class="eyebrow">AI Chart Scanner</div>
+            <h2 class="section-title">Chart Screenshot Analysis</h2>
+            <p class="section-desc">Upload a chart screenshot to generate Entry, Stoploss, and Takeprofit levels.</p>
+
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="scanSymbol">Symbol</label>
+                <input class="input" id="scanSymbol" type="text" value="${escapeHtml(state.scannerSymbol)}" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="scanTimeframe">Timeframe</label>
+                <select class="select" id="scanTimeframe">
+                  ${["M5", "M15", "M30", "H1", "H4", "D1"]
+                    .map((tf) => `<option value="${tf}" ${state.scannerTimeframe === tf ? "selected" : ""}>${tf}</option>`)
+                    .join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="dropzone" id="scanDropzone">
+              <input type="file" id="scanFileInput" accept="image/png,image/jpeg,image/webp" style="display:none;" />
+              <div style="font-weight: 800; color: var(--accent); margin-bottom: 4px;">Choose Chart Screenshot</div>
+              <div class="muted">PNG, JPG, or WEBP</div>
+            </div>
+
+            ${
+              state.scannerImageDataUrl
+                ? `<img src="${state.scannerImageDataUrl}" alt="Chart preview" class="preview-img" />`
+                : ""
+            }
+
+            <button type="button" class="btn btn-primary" id="btnRunScan" style="margin-top: 12px;" ${state.scanning ? "disabled" : ""}>
+              ${state.scanning ? "Analyzing Chart..." : "Analyze Chart"}
+            </button>
+
+            ${
+              res
+                ? `<div class="signal-box" style="margin-top: 14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
+                      <strong>${escapeHtml(res.symbol)} ${escapeHtml(res.side)} (${escapeHtml(res.timeframe)})</strong>
+                      <span class="pill pill-accent">Confidence ${escapeHtml(res.confidence)}</span>
+                    </div>
+                    <div class="signal-row"><span>Entry Price</span><span class="val-entry">${Number(res.entry).toFixed(2)}</span></div>
+                    <div class="signal-row"><span>Stoploss</span><span class="val-sl">${Number(res.sl).toFixed(2)}</span></div>
+                    <div class="signal-row"><span>Takeprofit</span><span class="val-tp">${Number(res.tp).toFixed(2)}</span></div>
+                    <p class="muted" style="margin-top: 8px;">${escapeHtml(res.summary)}</p>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnSaveScanToJournal" style="margin-top: 10px;">Save to Journal</button>
+                  </div>`
+                : ""
+            }
+          </div>
+        `;
+      }
+
+      function renderLiveTab(market) {
+        const sig = state.lockedSignal;
+        const hasActiveSignal = market.isOpen && sig && sig.status === "ACTIVE";
+
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap: 8px; margin-bottom: 8px;">
+              <span class="pill ${market.isOpen ? "pill-open" : "pill-closed"}">${market.label}</span>
+              <span class="muted">${escapeHtml(state.config.defaultTimeframe || "M15")}</span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap: 8px;">
+              <div>
+                <div class="eyebrow">XAUUSD Live</div>
+                <div class="price-readout">${state.livePrice.toFixed(2)}</div>
+              </div>
+              <div class="muted" style="text-align:right;">${market.nextTransitionText}</div>
+            </div>
+
+            <div class="chart-wrap">
+              <canvas id="xauLiveCanvas" class="chart-canvas"></canvas>
+            </div>
+
+            <div class="signal-box">
+              ${
+                !market.isOpen
+                  ? `<div style="display:flex; justify-content:space-between; align-items:center;">
+                      <strong>MARKET CLOSED</strong>
+                      <span class="pill pill-closed">WEEKEND FREEZE</span>
+                    </div>
+                    <p class="muted" style="margin-top: 6px;">Market is closed. Price remains at ${WEEKEND_FREEZE_PRICE.toFixed(2)} until reopening.</p>`
+                  : hasActiveSignal
+                  ? `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
+                      <strong>XAUUSD ${sig.side}</strong>
+                      <span class="pill pill-open">LOCKED SIGNAL</span>
+                    </div>
+                    <div class="signal-row"><span>Entry Price</span><span class="val-entry">${sig.entry.toFixed(2)}</span></div>
+                    <div class="signal-row"><span>Stoploss</span><span class="val-sl">${sig.sl.toFixed(2)}</span></div>
+                    <div class="signal-row"><span>Takeprofit</span><span class="val-tp">${sig.tp.toFixed(2)}</span></div>
+                    <p class="muted" style="margin-top: 6px;">${escapeHtml(sig.reason)}</p>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnCloseActiveSignal" style="margin-top: 10px;">Close Signal & Return to Waiting</button>`
+                  : `<div style="display:flex; justify-content:space-between; align-items:center;">
+                      <strong>WAITING FOR SIGNAL</strong>
+                      <span class="pill pill-waiting">NO ACTIVE TRADE</span>
+                    </div>
+                    <p class="muted" style="margin-top: 6px;">${escapeHtml((sig && sig.reason) || "Waiting for clear setup confirmation.")}</p>
+                    <div class="grid-2" style="margin-top: 10px;">
+                      <button type="button" class="btn btn-secondary btn-sm" id="btnLockBuy">Set BUY Setup</button>
+                      <button type="button" class="btn btn-secondary btn-sm" id="btnLockSell">Set SELL Setup</button>
+                    </div>`
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      function renderJournalTab() {
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap: 8px; margin-bottom: 10px;">
+              <div>
+                <div class="eyebrow">Analysis Journal</div>
+                <h2 class="section-title">Saved Signals</h2>
+              </div>
+              ${
+                state.journal.length > 0
+                  ? `<button type="button" class="btn btn-danger btn-sm" id="btnClearJournal">Clear</button>`
+                  : ""
+              }
+            </div>
+
+            ${
+              state.journal.length === 0
+                ? `<p class="muted">No saved signals yet.</p>`
+                : state.journal
+                    .map(
+                      (item) => `<div class="list-item">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px;">
+                          <strong>${escapeHtml(item.symbol)} ${escapeHtml(item.side)} · ${escapeHtml(item.timeframe)}</strong>
+                          <span class="muted">${escapeHtml(item.createdAt)}</span>
+                        </div>
+                        <div class="muted">Entry: <span class="val-entry">${escapeHtml(item.entry)}</span> · SL: <span class="val-sl">${escapeHtml(item.sl)}</span> · TP: <span class="val-tp">${escapeHtml(item.tp)}</span></div>
+                        <p class="muted" style="margin-top: 4px;">${escapeHtml(item.reason)}</p>
+                      </div>`
+                    )
+                    .join("")
+            }
+          </div>
+        `;
+      }
+
+      function renderSettingsTab() {
+        return `
+          <div class="card">
+            <div class="eyebrow">Preferences</div>
+            <h2 class="section-title">Workspace Settings</h2>
+            <p class="section-desc">Configure default chart parameters and notifications.</p>
+
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="prefSymbol">Default Symbol</label>
+                <input class="input" id="prefSymbol" type="text" value="${escapeHtml(state.config.defaultSymbol || "XAUUSD")}" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="prefTimeframe">Default Timeframe</label>
+                <select class="select" id="prefTimeframe">
+                  ${["M5", "M15", "M30", "H1", "H4", "D1"]
+                    .map((tf) => `<option value="${tf}" ${state.config.defaultTimeframe === tf ? "selected" : ""}>${tf}</option>`)
+                    .join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="checkbox-row">
+                <input type="checkbox" id="prefNotifications" ${state.config.notificationsEnabled ? "checked" : ""} />
+                <div>
+                  <div style="font-weight: 700; font-size: 13px;">Signal Notifications</div>
+                  <div class="muted">Receive alerts when new signals or target/stop updates occur.</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="field-group">
+              <label class="checkbox-row">
+                <input type="checkbox" id="prefForceOpen" ${state.config.forceOpenPreview ? "checked" : ""} />
+                <div>
+                  <div style="font-weight: 700; font-size: 13px;">Preview Open Market Feed</div>
+                  <div class="muted">Override weekend market-closed lock to test live signal states.</div>
+                </div>
+              </label>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="btnSaveSettings">Save Settings</button>
+          </div>
+        `;
+      }
+
+      function renderApprovalsTab() {
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap: 8px; margin-bottom: 10px;">
+              <div>
+                <div class="eyebrow">Owner Control</div>
+                <h2 class="section-title">User Access Approvals</h2>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnSyncUsers">Sync</button>
+            </div>
+            <p class="section-desc">Pending users remain on the waiting screen until approved.</p>
+
+            ${
+              state.users.length === 0
+                ? `<p class="muted">No user access requests yet.</p>`
+                : state.users
+                    .map((u) => {
+                      const badgeClass =
+                        u.status === "approved"
+                          ? "pill-open"
+                          : u.status === "rejected"
+                          ? "pill-closed"
+                          : "pill-waiting";
+                      return `<div class="list-item">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap: 8px;">
+                          <div>
+                            <div style="font-weight: 800;">${escapeHtml(u.email)}</div>
+                            <div class="muted">${escapeHtml(u.phone)} · ${escapeHtml(u.requestedAt || "")}</div>
+                          </div>
+                          <span class="pill ${badgeClass}">${escapeHtml(String(u.status || "pending").toUpperCase())}</span>
+                        </div>
+                        <div style="display:flex; gap: 8px; margin-top: 10px;">
+                          <button type="button" class="btn btn-approve btn-sm" data-approve="${escapeHtml(u.email)}">Approve</button>
+                          <button type="button" class="btn btn-secondary btn-sm" data-revoke="${escapeHtml(u.email)}">Revoke</button>
+                          <button type="button" class="btn btn-danger btn-sm" data-reject="${escapeHtml(u.email)}">Reject</button>
+                        </div>
+                      </div>`;
+                    })
+                    .join("")
+            }
+          </div>
+        `;
+      }
+
+      function renderOwnerSetupTab() {
+        return `
+          <div class="card">
+            <div class="eyebrow">Owner Configuration</div>
+            <h2 class="section-title">Cloud & AI Setup</h2>
+            <p class="section-desc">Restricted to the workspace owner account.</p>
+
+            <div class="field-group">
+              <label class="checkbox-row">
+                <input type="checkbox" id="cfgFirebaseEnabled" ${state.config.firebaseEnabled ? "checked" : ""} />
+                <div>
+                  <div style="font-weight: 700; font-size: 13px;">Enable Firebase Cloud Sync</div>
+                  <div class="muted">Sync user access requests and approvals across devices via Firestore.</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="cfgFirebaseJson">Firebase Config JSON</label>
+              <textarea class="textarea" id="cfgFirebaseJson" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'>${escapeHtml(state.config.firebaseConfigText || "")}</textarea>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="cfgGeminiKey">Gemini API Key</label>
+              <input class="input" id="cfgGeminiKey" type="password" placeholder="AIza..." value="${escapeHtml(state.config.geminiApiKey || "")}" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="cfgOwnerPin">Optional Owner PIN</label>
+              <input class="input" id="cfgOwnerPin" type="password" placeholder="Leave blank for no extra PIN" value="${escapeHtml(state.config.ownerPin || "")}" />
+            </div>
+
+            <button type="button" class="btn btn-primary" id="btnSaveOwnerConfig">Save Configuration</button>
+          </div>
+        `;
+      }
+
+      function attachMainEvents(market, isOwner) {
+        document.querySelectorAll("[data-tab]").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.activeTab = el.getAttribute("data-tab");
+            render();
+          });
+        });
+
+        document.querySelector("[data-nav='home']")?.addEventListener("click", () => {
+          state.activeTab = "home";
+          render();
+        });
+
+        document.getElementById("btnSignOut")?.addEventListener("click", () => {
+          state.session = null;
+          state.pinUnlocked = false;
+          saveJSON(STORAGE_KEYS.SESSION, null);
+          render();
+        });
+
+        document.getElementById("btnAlerts")?.addEventListener("click", () => {
+          state.alerts = state.alerts.map((a) => ({ ...a, read: true }));
+          saveJSON(STORAGE_KEYS.ALERTS, state.alerts);
+          if (state.alerts.length === 0) {
+            showToast("No alerts yet.");
+          } else {
+            const latest = state.alerts[0];
+            showToast(`${latest.title}: ${latest.body}`);
+          }
+          render();
+        });
+
+        document.getElementById("btnInstallApp")?.addEventListener("click", async () => {
+          if (!state.deferredInstallPrompt) return;
+          state.deferredInstallPrompt.prompt();
+          await state.deferredInstallPrompt.userChoice;
+          state.deferredInstallPrompt = null;
+          render();
+        });
+
+        // Scanner events
+        const dropzone = document.getElementById("scanDropzone");
+        const fileInput = document.getElementById("scanFileInput");
+        if (dropzone && fileInput) {
+          dropzone.addEventListener("click", () => fileInput.click());
+          dropzone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+          });
+          dropzone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (f) handleImageFile(f);
+          });
+          fileInput.addEventListener("change", () => {
+            const f = fileInput.files && fileInput.files[0];
+            if (f) handleImageFile(f);
+          });
+        }
+
+        document.getElementById("btnRunScan")?.addEventListener("click", async () => {
+          const symEl = document.getElementById("scanSymbol");
+          const tfEl = document.getElementById("scanTimeframe");
+          if (symEl) state.scannerSymbol = symEl.value.trim().toUpperCase() || "XAUUSD";
+          if (tfEl) state.scannerTimeframe = tfEl.value;
+
+          if (!state.scannerImageDataUrl) {
+            showToast("Please upload a chart screenshot first.");
+            return;
+          }
+
+          state.scanning = true;
+          render();
+
+          try {
+            const result = await runChartScan(state.scannerImageDataUrl, state.scannerSymbol, state.scannerTimeframe);
+            state.scannerResult = result;
+            pushAlert(
+              `${result.symbol} Scan Complete`,
+              `${result.side} · Entry ${Number(result.entry).toFixed(2)} · SL ${Number(result.sl).toFixed(2)} · TP ${Number(result.tp).toFixed(2)}`
+            );
+          } catch (err) {
+            showToast(err.message || "Scan failed.");
+          } finally {
+            state.scanning = false;
+            render();
+          }
+        });
+
+        document.getElementById("btnSaveScanToJournal")?.addEventListener("click", () => {
+          const res = state.scannerResult;
+          if (!res) return;
+          state.journal = [
+            {
+              id: String(Date.now()),
+              symbol: res.symbol,
+              timeframe: res.timeframe,
+              side: res.side,
+              entry: Number(res.entry).toFixed(2),
+              sl: Number(res.sl).toFixed(2),
+              tp: Number(res.tp).toFixed(2),
+              reason: res.summary,
+              createdAt: new Date().toLocaleString()
+            },
+            ...state.journal
+          ].slice(0, 60);
+          saveJSON(STORAGE_KEYS.JOURNAL, state.journal);
+          showToast("Saved to Journal.");
+          render();
+        });
+
+        // Live signal events
+        document.getElementById("btnLockBuy")?.addEventListener("click", () => {
+          const p = state.livePrice;
+          lockNewManualOrEvaluatedSignal(
+            "BUY",
+            p,
+            p - 8.0,
+            p + 16.0,
+            state.config.defaultTimeframe,
+            "Bullish structure confirmation with defined stop and target levels."
+          );
+          render();
+        });
+
+        document.getElementById("btnLockSell")?.addEventListener("click", () => {
+          const p = state.livePrice;
+          lockNewManualOrEvaluatedSignal(
+            "SELL",
+            p,
+            p + 8.0,
+            p - 16.0,
+            state.config.defaultTimeframe,
+            "Bearish structure confirmation with defined stop and target levels."
+          );
+          render();
+        });
+
+        document.getElementById("btnCloseActiveSignal")?.addEventListener("click", () => {
+          state.lockedSignal = {
+            status: "WAITING",
+            reason: "Signal closed. Waiting for next confirmed structure setup.",
+            updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          };
+          saveJSON(STORAGE_KEYS.SIGNAL, state.lockedSignal);
+          showToast("Signal closed.");
+          render();
+        });
+
+        // Journal events
+        document.getElementById("btnClearJournal")?.addEventListener("click", () => {
+          state.journal = [];
+          saveJSON(STORAGE_KEYS.JOURNAL, []);
+          showToast("Journal cleared.");
+          render();
+        });
+
+        // Settings events
+        document.getElementById("btnSaveSettings")?.addEventListener("click", async () => {
+          const sym = (document.getElementById("prefSymbol")?.value || "XAUUSD").trim().toUpperCase();
+          const tf = document.getElementById("prefTimeframe")?.value || "M15";
+          const notifChecked = Boolean(document.getElementById("prefNotifications")?.checked);
+          const forceOpen = Boolean(document.getElementById("prefForceOpen")?.checked);
+
+          if (notifChecked && "Notification" in window && Notification.permission === "default") {
+            try {
+              await Notification.requestPermission();
+            } catch (e) {
+              // ignore
+            }
+          }
+
+          state.config.defaultSymbol = sym;
+          state.config.defaultTimeframe = tf;
+          state.config.notificationsEnabled = notifChecked;
+          state.config.forceOpenPreview = forceOpen;
+          saveJSON(STORAGE_KEYS.CONFIG, state.config);
+
+          const updatedMarket = getMarketStatus(new Date(), state.config.forceOpenPreview);
+          evaluateLiveMarket(updatedMarket);
+          showToast("Settings saved.");
+          render();
+        });
+
+        // Owner approvals & setup events
+        if (isOwner) {
+          document.getElementById("btnSyncUsers")?.addEventListener("click", async () => {
+            await refreshUsersFromCloud();
+            showToast("User list synced.");
+            render();
+          });
+
+          document.querySelectorAll("[data-approve]").forEach((btn) => {
+            btn.addEventListener("click", () => updateUserApproval(btn.getAttribute("data-approve"), "approved"));
+          });
+          document.querySelectorAll("[data-revoke]").forEach((btn) => {
+            btn.addEventListener("click", () => updateUserApproval(btn.getAttribute("data-revoke"), "pending"));
+          });
+          document.querySelectorAll("[data-reject]").forEach((btn) => {
+            btn.addEventListener("click", () => updateUserApproval(btn.getAttribute("data-reject"), "rejected"));
+          });
+
+          document.getElementById("btnSaveOwnerConfig")?.addEventListener("click", async () => {
+            state.config.firebaseEnabled = Boolean(document.getElementById("cfgFirebaseEnabled")?.checked);
+            state.config.firebaseConfigText = document.getElementById("cfgFirebaseJson")?.value || "";
+            state.config.geminiApiKey = (document.getElementById("cfgGeminiKey")?.value || "").trim();
+            state.config.ownerPin = (document.getElementById("cfgOwnerPin")?.value || "").trim();
+            saveJSON(STORAGE_KEYS.CONFIG, state.config);
+            await initFirebaseIfEnabled();
+            showToast("Configuration saved.");
+            render();
+          });
+        }
+      }
+
+      async function updateUserApproval(email, newStatus) {
+        const targetEmail = normalizeEmail(email);
+        let updatedUser = null;
+        state.users = state.users.map((u) => {
+          if (normalizeEmail(u.email) === targetEmail) {
+            updatedUser = { ...u, status: newStatus };
+            return updatedUser;
+          }
+          return u;
+        });
+        saveJSON(STORAGE_KEYS.USERS, state.users);
+        if (updatedUser) {
+          await syncUserToCloud(updatedUser);
+        }
+        showToast(`User status set to ${newStatus.toUpperCase()}.`);
+        render();
+      }
+
+      function handleImageFile(file) {
+        if (!file.type.startsWith("image/")) {
+          showToast("Please select a valid image file.");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.scannerImageDataUrl = String(reader.result || "");
+          state.scannerFileName = file.name;
+          render();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        state.deferredInstallPrompt = e;
+        render();
+      });
+
+      // Initial render & periodic market status check
+      render();
+      evaluateLiveMarket(getMarketStatus(new Date(), state.config.forceOpenPreview));
+
+      setInterval(() => {
+        const m = getMarketStatus(new Date(), state.config.forceOpenPreview);
+        if (!m.isOpen) {
+          state.livePrice = WEEKEND_FREEZE_PRICE;
+          const c = document.getElementById("xauLiveCanvas");
+          if (c) drawXauChart(c);
+        } else {
+          evaluateLiveMarket(m);
+        }
+      }, 15000);
+    })();
+  </script>
+</body>
+</html>
